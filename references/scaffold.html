@@ -1,0 +1,519 @@
+<!--
+  SCAFFOLD TEMPLATE — Earnings Competitor Brief
+  ==============================================
+  Read this file before building any HTML output. It defines:
+    1. The CSS variable palette (dark theme + pastels)
+    2. The sticky side nav structure with JS scroll handlers
+    3. Chart.js global defaults
+    4. The section card pattern (replicate for all 19 sections)
+    5. Section 03 (Revenue Trend) fully rendered as the live pattern
+
+  When building a real brief:
+    - Replace COMPETITOR_NAME, USER_COMPANY_NAME, QUARTER, DATE
+    - Populate each section's <canvas> chart with real data arrays
+    - Fill headline strings and callout bullets with real content
+    - Use WDAY_COLOR (#93c5fd) for the competitor, NOW_COLOR (#86efac) for your company
+    - Add all 19 section <li> entries to the side nav
+    - Keep this comment block at the top so future iterations can re-read the pattern
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMPETITOR_NAME QUARTER — Competitive Earnings Brief</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* ─── PALETTE ──────────────────────────────────────────────────────── */
+:root {
+  /* Backgrounds */
+  --bg:        #080d16;   /* page background */
+  --surface:   #0e1623;   /* card background */
+  --surface2:  #141f30;   /* nested element background */
+  --border:    #1e2d42;   /* all borders */
+
+  /* Pastel accents */
+  --sky:    #93c5fd;   /* competitor color / primary data */
+  --mint:   #86efac;   /* user's company / positive */
+  --lav:    #c4b5fd;   /* margins / secondary metric */
+  --butter: #fde68a;   /* warnings / neutral */
+  --coral:  #fda4af;   /* negative signals */
+  --teal:   #5eead4;   /* AI / emerging tech */
+  --plum:   #e879f9;   /* 4th series if needed */
+
+  /* Text */
+  --text:     #e2e8f0;   /* primary text */
+  --text-mid: #94a3b8;   /* secondary text */
+  --text-dim: #64748b;   /* labels, metadata */
+
+  /* Functional */
+  --positive: var(--mint);
+  --negative: var(--coral);
+  --neutral:  var(--butter);
+  --ai-color: var(--teal);
+
+  /* Layout */
+  --nav-w: 220px;
+  --r: 10px;
+}
+
+/* ─── RESET ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont,
+  'Segoe UI', Roboto, sans-serif; font-size: 14px; line-height: 1.6;
+  display: flex; min-height: 100vh; }
+
+/* ─── SIDE NAV ───────────────────────────────────────────────────────── */
+.sidenav {
+  width: var(--nav-w); flex-shrink: 0;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  background: var(--surface); border-right: 1px solid var(--border);
+  padding: 24px 0;
+}
+.sidenav-logo { padding: 0 20px 20px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.sidenav-logo .co  { font-size: 15px; font-weight: 800; color: var(--sky); }
+.sidenav-logo .vs  { font-size: 11px; color: var(--text-dim); margin: 2px 0; }
+.sidenav-logo .you { font-size: 13px; font-weight: 700; color: var(--mint); }
+.nav-section-label { font-size: 10px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-dim); padding: 10px 20px 4px; }
+.nav-item { display: block; padding: 7px 20px; font-size: 12px; color: var(--text-mid);
+  cursor: pointer; transition: color 0.15s, background 0.15s; border-left: 2px solid transparent; }
+.nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+.nav-item.active { color: var(--sky); border-left-color: var(--sky);
+  background: rgba(147,197,253,0.05); }
+.nav-item .num { font-size: 10px; color: var(--text-dim); margin-right: 6px; }
+
+/* ─── MAIN CONTENT ───────────────────────────────────────────────────── */
+.main { flex: 1; overflow-y: auto; }
+
+.page-header {
+  padding: 32px 40px 28px;
+  background: linear-gradient(160deg, #0e1b30 0%, var(--bg) 60%);
+  border-bottom: 1px solid var(--border);
+}
+.eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase;
+  color: var(--text-dim); margin-bottom: 8px; }
+.page-header h1 { font-size: 26px; font-weight: 800; line-height: 1.2; }
+.page-header h1 .co-name { color: var(--sky); }
+.header-sub { font-size: 13px; color: var(--text-mid); margin-top: 6px; }
+.internal-badge { display: inline-block; margin-top: 14px; padding: 4px 12px;
+  border: 1px solid rgba(253,228,138,0.3); background: rgba(253,228,138,0.07);
+  color: var(--butter); font-size: 11px; font-weight: 700; letter-spacing: 0.8px;
+  border-radius: 4px; }
+.header-right { text-align: right; }
+.vs-label  { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.8px; }
+.vs-name   { font-size: 16px; font-weight: 700; color: var(--mint); margin: 3px 0; }
+.vs-meta   { font-size: 12px; color: var(--text-dim); }
+.focus-chips { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+.chip { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+.chip-sky    { background: rgba(147,197,253,0.12); color: var(--sky); }
+.chip-lav    { background: rgba(196,181,253,0.12); color: var(--lav); }
+.chip-teal   { background: rgba(94,234,212,0.12);  color: var(--teal); }
+
+.content { padding: 32px 40px 64px; }
+
+/* ─── KPI STRIP ──────────────────────────────────────────────────────── */
+.kpi-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 24px; }
+.kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 16px 18px; position: relative; overflow: hidden; }
+.kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.kpi.sky::before    { background: var(--sky); }
+.kpi.mint::before   { background: var(--mint); }
+.kpi.lav::before    { background: var(--lav); }
+.kpi.butter::before { background: var(--butter); }
+.kpi.coral::before  { background: var(--coral); }
+.kpi.teal::before   { background: var(--teal); }
+.kpi-label { font-size: 11px; color: var(--text-dim); text-transform: uppercase;
+  letter-spacing: 0.6px; margin-bottom: 8px; }
+.kpi-val   { font-size: 24px; font-weight: 800; line-height: 1; color: var(--text); }
+.kpi-delta { font-size: 12px; font-weight: 600; margin-top: 5px; }
+.kpi-delta.up   { color: var(--positive); }
+.kpi-delta.down { color: var(--negative); }
+.kpi-delta.flat { color: var(--neutral);  }
+.kpi-sub   { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+
+/* ─── SECTION CARDS ──────────────────────────────────────────────────── */
+.section { background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 28px; margin-bottom: 24px; }
+.sec-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.sec-num { font-size: 12px; font-weight: 700; color: var(--text-dim); min-width: 24px; }
+.sec-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.sec-badge { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px;
+  background: var(--surface2); color: var(--text-dim); margin-left: auto; }
+
+/* Headline block — states direction + magnitude + context */
+.headline { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.5;
+  margin-bottom: 20px; }
+.headline .dir-up   { color: var(--mint); }
+.headline .dir-down { color: var(--coral); }
+.headline .dir-flat { color: var(--butter); }
+
+/* Chart wrapper */
+.chart-wrap { position: relative; margin-bottom: 20px; }
+.chart-wrap canvas { width: 100% !important; }
+
+/* Callout bullets */
+.callout { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.callout li { display: flex; gap: 12px; font-size: 13px; color: var(--text-mid);
+  line-height: 1.55; }
+.callout li .ci { width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; margin-top: 1px; }
+.ci-pos { background: rgba(134,239,172,0.15); color: var(--mint); }
+.ci-neg { background: rgba(253,164,175,0.15); color: var(--coral); }
+.ci-neu { background: rgba(253,228,138,0.15); color: var(--butter); }
+.callout li strong { color: var(--text); }
+
+/* Source line */
+.src-line { font-size: 11px; color: var(--text-dim); margin-top: 16px;
+  padding-top: 12px; border-top: 1px solid var(--border); }
+.src-line a { color: var(--sky); text-decoration: none; }
+.src-line a:hover { text-decoration: underline; }
+
+/* ─── TABLES ─────────────────────────────────────────────────────────── */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+.tbl th { background: var(--surface2); color: var(--text-dim); font-weight: 600;
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+.tbl th.sky-h { color: var(--sky); }
+.tbl th.mint-h { color: var(--mint); }
+.tbl td { padding: 9px 14px; border-bottom: 1px solid rgba(30,45,66,0.6);
+  color: var(--text-mid); }
+.tbl td.v { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.tbl .hl td { color: var(--text) !important; font-weight: 700; }
+.tbl tr:last-child td { border-bottom: none; }
+.tbl tr:hover td { background: rgba(255,255,255,0.015); }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 4px; }
+.tag-beat { background: rgba(134,239,172,0.12); color: var(--mint); }
+.tag-miss { background: rgba(253,164,175,0.12); color: var(--coral); }
+.tag-est  { background: rgba(253,228,138,0.12); color: var(--butter); }
+.tag-nd   { background: rgba(100,116,139,0.12); color: var(--text-dim); }
+
+/* ─── NARRATIVE / DATA GAP BLOCKS ───────────────────────────────────── */
+.narrative { background: var(--surface2); border-left: 3px solid var(--sky);
+  border-radius: 0 8px 8px 0; padding: 14px 18px; font-size: 13px;
+  color: var(--text-mid); line-height: 1.7; margin-top: 16px; }
+.narrative.mint   { border-left-color: var(--mint); }
+.narrative.butter { border-left-color: var(--butter); }
+.narrative strong { color: var(--text); }
+.gap-flag { display: inline-block; padding: 1px 6px; border-radius: 3px;
+  font-size: 11px; font-weight: 700; background: rgba(253,228,138,0.15);
+  color: var(--butter); margin-left: 4px; }
+
+/* ─── COMPARABILITY NOTE ─────────────────────────────────────────────── */
+.cal-note { background: rgba(253,228,138,0.06); border: 1px solid rgba(253,228,138,0.2);
+  border-radius: 8px; padding: 10px 16px; font-size: 12px; color: var(--butter);
+  margin-bottom: 16px; }
+
+/* ─── FOOTER ─────────────────────────────────────────────────────────── */
+.footer { text-align: center; padding: 20px; font-size: 11px; color: var(--text-dim);
+  border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDE NAV ═══════════════════════════════════════════════════════ -->
+<nav class="sidenav">
+  <div class="sidenav-logo">
+    <div class="co">COMPETITOR_NAME</div>
+    <div class="vs">vs</div>
+    <div class="you">USER_COMPANY_NAME</div>
+  </div>
+
+  <div class="nav-section-label">Overview</div>
+  <span class="nav-item active" data-sec="s01"><span class="num">01</span>Executive Summary</span>
+
+  <div class="nav-section-label">Competitor Standalone</div>
+  <span class="nav-item" data-sec="s02"><span class="num">02</span>Beat / Miss</span>
+  <span class="nav-item" data-sec="s03"><span class="num">03</span>Revenue Trend</span>
+  <span class="nav-item" data-sec="s04"><span class="num">04</span>Growth Bridge</span>
+  <span class="nav-item" data-sec="s05"><span class="num">05</span>OpEx Breakdown</span>
+  <span class="nav-item" data-sec="s06"><span class="num">06</span>Segment Mix</span>
+  <span class="nav-item" data-sec="s07"><span class="num">07</span>Geography</span>
+  <span class="nav-item" data-sec="s08"><span class="num">08</span>Net New ARR</span>
+  <span class="nav-item" data-sec="s09"><span class="num">09</span>NRR / GRR</span>
+  <span class="nav-item" data-sec="s10"><span class="num">10</span>RPO / cRPO</span>
+  <span class="nav-item" data-sec="s11"><span class="num">11</span>Gross Margins</span>
+  <span class="nav-item" data-sec="s12"><span class="num">12</span>Rule of 40</span>
+  <span class="nav-item" data-sec="s13"><span class="num">13</span>Customer Counts</span>
+  <span class="nav-item" data-sec="s14"><span class="num">14</span>AI Vector</span>
+
+  <div class="nav-section-label">Head-to-Head</div>
+  <span class="nav-item" data-sec="s15"><span class="num">15</span>Revenue Growth H2H</span>
+  <span class="nav-item" data-sec="s16"><span class="num">16</span>NRR Divergence</span>
+  <span class="nav-item" data-sec="s17"><span class="num">17</span>Rule of 40 H2H</span>
+  <span class="nav-item" data-sec="s18"><span class="num">18</span>Enterprise Logos H2H</span>
+  <span class="nav-item" data-sec="s19"><span class="num">19</span>Forward Signal</span>
+</nav>
+
+<!-- ═══ MAIN ═══════════════════════════════════════════════════════════ -->
+<div class="main">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;">
+      <div>
+        <div class="eyebrow">Competitive Earnings Brief · Public Data Only</div>
+        <h1><span class="co-name">COMPETITOR_NAME</span> — QUARTER</h1>
+        <div class="header-sub">Quarter ended PERIOD_END · Reported REPORT_DATE</div>
+        <div class="internal-badge">INTERNAL USE ONLY</div>
+      </div>
+      <div class="header-right">
+        <div class="vs-label">Benchmarked against</div>
+        <div class="vs-name">USER_COMPANY_NAME</div>
+        <div class="vs-meta">USER_QUARTER · Ended USER_PERIOD_END</div>
+        <div class="vs-meta" style="margin-top:2px;">Prepared: DATE</div>
+        <div class="focus-chips">
+          <span class="chip chip-sky">FOCUS_1</span>
+          <span class="chip chip-lav">FOCUS_2</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- KPI STRIP (populate with real values) -->
+    <div class="kpi-strip">
+      <div class="kpi sky">
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-val">$X.XXB</div>
+        <div class="kpi-delta up">+XX% YoY</div>
+        <div class="kpi-sub">Beat / missed est.</div>
+      </div>
+      <div class="kpi lav">
+        <div class="kpi-label">Non-GAAP Op. Margin</div>
+        <div class="kpi-val">XX%</div>
+        <div class="kpi-delta up">+XX bps YoY</div>
+        <div class="kpi-sub">Context</div>
+      </div>
+      <div class="kpi butter">
+        <div class="kpi-label">Non-GAAP EPS</div>
+        <div class="kpi-val">$X.XX</div>
+        <div class="kpi-delta up">Beat $X.XX est.</div>
+        <div class="kpi-sub">+XX% YoY</div>
+      </div>
+      <div class="kpi teal">
+        <div class="kpi-label">AI Metric</div>
+        <div class="kpi-val">$XXXM</div>
+        <div class="kpi-delta up">+XX% YoY</div>
+        <div class="kpi-sub">ARR or ACV</div>
+      </div>
+      <div class="kpi mint">
+        <div class="kpi-label">NRR / Retention</div>
+        <div class="kpi-val">XXX%</div>
+        <div class="kpi-delta flat">Stable / +/− X pts</div>
+        <div class="kpi-sub">Context</div>
+      </div>
+      <div class="kpi coral">
+        <div class="kpi-label">FY Guidance</div>
+        <div class="kpi-val">+XX%</div>
+        <div class="kpi-delta down">↓ from XX% prior</div>
+        <div class="kpi-sub">Context</div>
+      </div>
+    </div>
+
+    <!-- ── SECTION 01: EXECUTIVE SUMMARY (no chart) ─────────────────── -->
+    <div class="section" id="s01">
+      <div class="sec-header">
+        <span class="sec-num">01</span>
+        <span class="sec-title">Executive Summary</span>
+      </div>
+      <!-- Headline -->
+      <div class="headline">
+        COMPETITOR_NAME <span class="dir-up">beat revenue (+X% YoY to $X.XXB)</span> and EPS
+        but guided FY conservatively — [one-line state of the business].
+      </div>
+      <!-- Callout bullets (5–8 for exec summary) -->
+      <ul class="callout">
+        <li><div class="ci ci-pos">↑</div>
+          <div><strong>Positive signal.</strong> Specific data point with magnitude and context.</div></li>
+        <li><div class="ci ci-pos">↑</div>
+          <div><strong>Another positive.</strong> Specific data point.</div></li>
+        <li><div class="ci ci-neg">↓</div>
+          <div><strong>Risk or headwind.</strong> Specific data point with magnitude.</div></li>
+        <li><div class="ci ci-neu">!</div>
+          <div><strong>Watch item.</strong> Forward-looking signal to monitor.</div></li>
+      </ul>
+    </div>
+
+    <!-- ── SECTION 03: REVENUE TREND (fully rendered pattern) ────────── -->
+    <!-- THIS IS THE PATTERN — replicate this structure for sections 02 and 04–19 -->
+    <div class="section" id="s03">
+      <div class="sec-header">
+        <span class="sec-num">03</span>
+        <span class="sec-title">Revenue Trend</span>
+        <span class="sec-badge">Trailing 8Q</span>
+      </div>
+
+      <!-- Headline: direction + magnitude + context -->
+      <div class="headline">
+        Revenue <span class="dir-up">+14.5% YoY to $2.53B</span> — subscription accelerated
+        to +15.7%, professional services flat; 6th consecutive quarter of deceleration.
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-wrap" style="height:240px;">
+        <canvas id="s03-chart"></canvas>
+      </div>
+
+      <!-- Callout bullets (max 3) -->
+      <ul class="callout">
+        <li>
+          <div class="ci ci-pos">↑</div>
+          <div><strong>Subscription is accelerating relative to Q3</strong> (+15.7% vs +14.2%),
+            signaling enterprise upsell is holding despite macro. Net expansion contributed ~60%
+            of subscription growth.</div>
+        </li>
+        <li>
+          <div class="ci ci-neg">↓</div>
+          <div><strong>Pro services revenue is flat and structurally declining as % of total</strong>
+            (~6.8% of total in Q4 vs ~7.8% two years ago) — intentional mix shift toward
+            higher-margin subscription.</div>
+        </li>
+        <li>
+          <div class="ci ci-neu">!</div>
+          <div><strong>Full-year FY2026 organic growth is ~13%</strong> with no material M&A in
+            the period. Watch whether FY2027 guidance of +12–13% implies further deceleration or
+            proves conservative once Sana deals close.</div>
+        </li>
+      </ul>
+
+      <!-- Source line -->
+      <div class="src-line">
+        Source: <a href="#">Workday Q4 FY2026 Press Release</a> ·
+        <a href="#">Q4 FY2026 Earnings Call Transcript (Seeking Alpha)</a>
+      </div>
+    </div>
+
+    <!-- ── SECTIONS 02, 04–19: replicate the Section 03 pattern ─────── -->
+    <!-- For each section, copy the .section div above and:              -->
+    <!--   - Change the id (s02, s04, s05, ... s19)                     -->
+    <!--   - Update sec-num, sec-title, sec-badge                       -->
+    <!--   - Write the headline with real data                           -->
+    <!--   - Populate the Chart.js canvas with real arrays               -->
+    <!--   - Write 2–3 callout bullets                                   -->
+    <!--   - Add the source line                                         -->
+
+    <!-- PLACEHOLDER: remaining sections would go here in the real output -->
+
+  </div><!-- /content -->
+
+  <div class="footer">
+    Prepared DATE · Internal use only · All data from publicly available sources ·
+    USER_COMPANY_NAME Strategy Team
+  </div>
+</div><!-- /main -->
+
+<!-- ═══ CHART.JS GLOBAL DEFAULTS ═══════════════════════════════════════ -->
+<script>
+// Global Chart.js defaults — apply these in every brief
+Chart.defaults.color          = '#64748b';
+Chart.defaults.borderColor    = '#1e2d42';
+Chart.defaults.font.family    = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+Chart.defaults.font.size      = 12;
+
+// Color palette constants — use these when building chart datasets
+const SKY    = '#93c5fd';  // competitor
+const MINT   = '#86efac';  // user's company / positive
+const LAV    = '#c4b5fd';  // margins
+const BUTTER = '#fde68a';  // neutral / warning
+const CORAL  = '#fda4af';  // negative
+const TEAL   = '#5eead4';  // AI metrics
+const GRID   = 'rgba(255,255,255,0.04)';
+
+// Helper: gradient fill for area charts (takes canvas ctx, hex color)
+function areaGrad(ctx, hex, a1=0.25, a2=0.02) {
+  const g = ctx.createLinearGradient(0, 0, 0, 300);
+  const [r, gb, b] = [0, 2, 4].map(i => parseInt(hex.slice(i+1, i+3) || hex.slice(i,i+2), 16));
+  g.addColorStop(0, `rgba(${r},${gb},${b},${a1})`);
+  g.addColorStop(1, `rgba(${r},${gb},${b},${a2})`);
+  return g;
+}
+
+// Standard options snippets (copy and extend per chart):
+const axisOpts = {
+  x: { grid: { display: false }, ticks: { color: '#64748b' } },
+  y: { grid: { color: GRID },    ticks: { color: '#64748b' } }
+};
+const legendOpts = {
+  position: 'bottom',
+  labels: { color: '#94a3b8', boxWidth: 12, padding: 16, font: { size: 11 } }
+};
+
+// ── Section 03 chart: Revenue Trend (stacked bar + YoY% line) ──────────
+(function() {
+  const ctx = document.getElementById('s03-chart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      // Replace with real trailing-8Q labels
+      labels: ['Q1 FY25', 'Q2 FY25', 'Q3 FY25', 'Q4 FY25', 'Q1 FY26', 'Q2 FY26', 'Q3 FY26', 'Q4 FY26'],
+      datasets: [
+        {
+          label: 'Subscription Revenue ($M)',
+          // Replace with real subscription revenue values
+          data: [1749, 1904, 1965, 2039, 2160, 2220, 2290, 2360],
+          backgroundColor: 'rgba(147,197,253,0.80)',
+          borderRadius: 4, yAxisID: 'y',
+        },
+        {
+          label: 'Professional Services ($M)',
+          // Replace with real PS revenue values
+          data: [191, 188, 175, 172, 173, 174, 171, 172],
+          backgroundColor: 'rgba(147,197,253,0.25)',
+          borderRadius: 4, yAxisID: 'y',
+        },
+        {
+          label: 'YoY Growth %',
+          type: 'line',
+          // Replace with real YoY growth percentages
+          data: [19.2, 17.8, 16.5, 16.1, 15.8, 15.2, 14.7, 14.5],
+          borderColor: MINT, backgroundColor: 'transparent',
+          tension: 0.3, pointRadius: 4,
+          pointBackgroundColor: MINT, borderWidth: 2,
+          yAxisID: 'y2',
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: legendOpts },
+      scales: {
+        x:  { stacked: true, grid: { display: false }, ticks: { color: '#64748b' } },
+        y:  { stacked: true, grid: { color: GRID }, ticks: { color: '#64748b', callback: v => '$'+v+'M' } },
+        y2: { position: 'right', grid: { display: false }, ticks: { color: MINT, callback: v => v+'%' } }
+      }
+    }
+  });
+})();
+
+// ── Sticky side nav scroll handler ─────────────────────────────────────
+// Use scrollIntoView rather than href="#" anchors (href breaks in sandboxed iframes)
+document.querySelectorAll('.nav-item[data-sec]').forEach(item => {
+  item.addEventListener('click', () => {
+    const target = document.getElementById(item.dataset.sec);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    item.classList.add('active');
+  });
+});
+
+// Update active nav item on scroll
+const sections = document.querySelectorAll('.section[id]');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      document.querySelectorAll('.nav-item').forEach(n => {
+        n.classList.toggle('active', n.dataset.sec === id);
+      });
+    }
+  });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>

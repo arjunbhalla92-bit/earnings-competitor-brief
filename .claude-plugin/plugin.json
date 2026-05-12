@@ -1,0 +1,8 @@
+{
+  "name": "earnings-competitor-brief",
+  "version": "1.0.0",
+  "description": "Build a head-to-head competitor earnings brief as an interactive HTML report or PowerPoint deck. Analyzes any public or private company's most recent quarter across 19 sections — revenue, margins, AI monetization, retention, RPO, Rule of 40, and more — benchmarked against your company. Works for any industry.",
+  "author": {
+    "name": "Arjun Bhalla"
+  }
+}
